@@ -1,133 +1,95 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import api from '../api/axios';
-import '../styles/interactive-home.css';
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../api/axios";
+import {
+  brand,
+  defaultRoutes,
+  formatRouteLabel,
+  homeHighlights,
+  payfikarImages,
+  parseRoute,
+  servicePillars,
+} from "../content/payfikarContent";
 
-const payfikarImages = [
-  '/assets/payfikar1.png?v=20260418b',
-  '/assets/payfikar2.png?v=20260418b',
-  '/assets/payfikar3.png?v=20260418b',
-  '/assets/payfikar4.png?v=20260418b',
-];
-
-const fallbackFerries = [
+const heroSlides = [
   {
-    id: 1,
-    name: 'Payfikar-1',
-    type: 'High-Speed Ro-Pax Ferry',
-    capacity: '500 passengers, 145 vehicles',
-    features: ['AC Lounge', 'Outdoor Seating', 'Cafeteria', 'Entertainment'],
     image: payfikarImages[0],
-    status: 'Active',
-    speed: '35 knots',
-    amenities: ['WiFi', 'Charging Points', 'Food Service', 'Restrooms'],
-    route: 'Mumbai -> Alibaug',
-    vehiclePrice: 500,
+    eyebrow: "Premium Coastal Crossings",
+    title: "Book sea journeys with the polish of a live ferry operator",
+    subtitle:
+      "Payfikar Travels combines route discovery, secure checkout, and premium presentation in one modern booking experience.",
   },
   {
-    id: 2,
-    name: 'Payfikar-2',
-    type: 'Premium Passenger Ferry',
-    capacity: '400 passengers',
-    features: ['Luxury Seating', 'Panoramic Windows', 'VIP Lounge', 'Bar'],
     image: payfikarImages[1],
-    status: 'Active',
-    speed: '30 knots',
-    amenities: ['Premium Dining', 'Entertainment', 'WiFi', 'Comfort Seats'],
-    route: 'Mumbai -> Mandwa',
-    vehiclePrice: 500,
+    eyebrow: "Passenger + Vehicle Ready",
+    title: "Ro-Ro inspired booking for passengers, bikes, and cars",
+    subtitle:
+      "Choose your sailing, lock your travel date, and move into a cleaner booking flow built for real departures.",
   },
   {
-    id: 3,
-    name: 'Payfikar-3',
-    type: 'Vehicle Transport Ferry',
-    capacity: '300 passengers, 200 vehicles',
-    features: ['Large Vehicle Deck', 'Covered Parking', 'Loading Ramp', 'Security'],
     image: payfikarImages[2],
-    status: 'Active',
-    speed: '25 knots',
-    amenities: ['Vehicle Security', 'Passenger Lounge', 'Basic Amenities'],
-    route: 'Alibaug -> Mumbai',
-    vehiclePrice: 500,
-  },
-  {
-    id: 4,
-    name: 'Payfikar-4',
-    type: 'Eco-Friendly Ferry',
-    capacity: '350 passengers',
-    features: ['Solar Panels', 'Low Emission', 'Recycling System', 'Green Design'],
-    image: payfikarImages[3],
-    status: 'Maintenance',
-    speed: '28 knots',
-    amenities: ['Eco Lounge', 'Educational Displays', 'Sustainable Materials'],
-    route: 'Mandwa -> Mumbai',
-    vehiclePrice: 500,
+    eyebrow: "Slides + Schedule",
+    title: "Hero slides, stronger route cards, and a clearer travel journey",
+    subtitle:
+      "The new homepage uses large visuals, direct calls to action, and a travel-first layout for Payfikar Travels.",
   },
 ];
 
-const premiumFeatures = [
+const featureLinks = [
   {
-    icon: 'High-Speed',
-    title: 'High-Speed Vessels',
-    description: 'Modern high-speed ferries with advanced navigation systems for swift and comfortable journeys across the Arabian Sea',
+    title: "Live Schedule",
+    description: "Check upcoming route options and move straight into booking.",
+    to: "/book",
   },
   {
-    icon: 'Safety',
-    title: 'Advanced Safety Systems',
-    description: 'State-of-the-art safety equipment, trained maritime crew, and 24/7 monitoring for complete passenger security',
+    title: "Travel Guide",
+    description: "Review route support, FAQs, and boarding guidance before departure.",
+    to: "/faq",
   },
   {
-    icon: 'Comfort',
-    title: 'Premium Comfort',
-    description: 'Luxurious climate-controlled cabins with premium seating, entertainment systems, and onboard amenities',
-  },
-  {
-    icon: 'Booking',
-    title: 'Digital Booking Platform',
-    description: 'Seamless online booking with real-time availability, instant confirmations, and mobile ticketing',
-  },
-  {
-    icon: 'Eco',
-    title: 'Eco-Conscious Operations',
-    description: 'Environmentally friendly ferries with reduced emissions and sustainable operational practices',
-  },
-  {
-    icon: 'Service',
-    title: 'Exceptional Service',
-    description: 'Dedicated customer support, special assistance for passengers, and premium hospitality standards',
+    title: "Booking History",
+    description: "Signed-in passengers can review active and past reservations instantly.",
+    to: "/my-bookings",
   },
 ];
 
-const parseRoute = (route) => {
-  const [from = '', to = ''] = String(route || '').split('->').map((part) => part.trim());
-  return { from, to };
-};
-
-const normalizeFerry = (ferry, fallbackImage) => ({
-  ...ferry,
-  route: String(ferry.route || '').replace(/\s*->\s*/g, ' -> ').trim(),
-  image: fallbackImage || ferry.image || payfikarImages[0],
-  vehiclePrice: ferry.vehiclePrice || 500,
-  status: ferry.status === 'active' ? 'Active' : ferry.status === 'maintenance' ? 'Maintenance' : ferry.status || 'Active',
-});
+const operationCards = [
+  {
+    title: "Fast route search",
+    description: "A stronger search module with departure, destination, passenger, date, and vehicle controls.",
+  },
+  {
+    title: "Premium boarding feel",
+    description: "Large-format visuals and cleaner information hierarchy create a calmer booking experience.",
+  },
+  {
+    title: "Secure payment handoff",
+    description: "Razorpay checkout is wired into the booking flow so payment and booking confirmation stay connected.",
+  },
+];
 
 const InteractiveHome = () => {
   const navigate = useNavigate();
-  const [tripType, setTripType] = useState('one-way');
-  const [currentBgIndex] = useState(0);
-  const [selectedFerry, setSelectedFerry] = useState(null);
-  const [showFleetGallery, setShowFleetGallery] = useState(false);
-  const [searchError, setSearchError] = useState('');
-  const [ferries, setFerries] = useState(fallbackFerries);
-
+  const [tripType, setTripType] = useState("one-way");
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [ferries, setFerries] = useState([]);
+  const [searchError, setSearchError] = useState("");
   const [searchData, setSearchData] = useState({
-    from: 'Mumbai',
-    to: 'Mandwa',
-    departureDate: '',
-    returnDate: '',
+    from: "Mumbai",
+    to: "Mandwa",
+    departureDate: "",
+    returnDate: "",
     passengers: 1,
-    vehicle: 'none',
+    vehicle: "none",
   });
+
+  useEffect(() => {
+    const slider = window.setInterval(() => {
+      setCurrentSlide((value) => (value + 1) % heroSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(slider);
+  }, []);
 
   useEffect(() => {
     const today = new Date();
@@ -136,32 +98,47 @@ const InteractiveHome = () => {
 
     setSearchData((prev) => ({
       ...prev,
-      departureDate: today.toISOString().split('T')[0],
-      returnDate: tomorrow.toISOString().split('T')[0],
+      departureDate: today.toISOString().split("T")[0],
+      returnDate: tomorrow.toISOString().split("T")[0],
     }));
 
     const fetchFerries = async () => {
       try {
-        const response = await api.get('/ferries');
-        if (response.data?.length) {
-          setFerries(
-            response.data.map((ferry, index) =>
-              normalizeFerry(ferry, fallbackFerries[index % fallbackFerries.length]?.image)
-            )
-          );
+        const response = await api.get("/ferries");
+        if (Array.isArray(response.data) && response.data.length > 0) {
+          setFerries(response.data);
         }
       } catch (error) {
-        console.error('Error fetching ferries:', error);
+        console.error("Error fetching ferries:", error);
       }
     };
 
     fetchFerries();
   }, []);
 
-  const routePairs = ferries.map((ferry) => parseRoute(ferry.route));
-  const fromOptions = Array.from(new Set(routePairs.map((pair) => pair.from).filter(Boolean)));
-  const toOptions = Array.from(
-    new Set(routePairs.filter((pair) => pair.from === searchData.from).map((pair) => pair.to).filter(Boolean))
+  const routePairs = useMemo(() => {
+    if (ferries.length > 0) {
+      return ferries.map((ferry) => parseRoute(ferry.route));
+    }
+
+    return defaultRoutes.map((route) => ({ from: route.from, to: route.to }));
+  }, [ferries]);
+
+  const fromOptions = useMemo(
+    () => [...new Set(routePairs.map((pair) => pair.from).filter(Boolean))],
+    [routePairs]
+  );
+
+  const toOptions = useMemo(
+    () => [
+      ...new Set(
+        routePairs
+          .filter((pair) => pair.from === searchData.from)
+          .map((pair) => pair.to)
+          .filter(Boolean)
+      ),
+    ],
+    [routePairs, searchData.from]
   );
 
   useEffect(() => {
@@ -175,281 +152,363 @@ const InteractiveHome = () => {
     }
   }, [fromOptions, searchData.from, searchData.to, toOptions]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    setSearchError('');
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setSearchError("");
 
     const routeKey = `${searchData.from} -> ${searchData.to}`;
-    const matchingFerry = ferries.find((ferry) => ferry.route === routeKey);
+    const matchingFerry = ferries.find(
+      (ferry) => formatRouteLabel(ferry.route) === formatRouteLabel(routeKey)
+    );
 
     if (!matchingFerry) {
-      setSearchError('No ferry available for the selected route');
+      setSearchError("Selected schedule is unavailable right now. Please choose another route or try again.");
       return;
     }
 
-    navigate(`/book/${matchingFerry.id}`, { state: { ferry: matchingFerry } });
+    navigate(`/book/${matchingFerry.id}`, {
+      state: {
+        ferry: matchingFerry,
+        searchData,
+      },
+    });
   };
 
-  const handleFerryClick = (ferry) => {
-    setSelectedFerry(ferry);
-    setShowFleetGallery(true);
-  };
-
-  const closeFleetGallery = () => {
-    setShowFleetGallery(false);
-    setSelectedFerry(null);
-  };
-
-  const bookSelectedFerry = () => {
-    if (selectedFerry) {
-      navigate(`/book/${selectedFerry.id}`, { state: { ferry: selectedFerry } });
-    }
-  };
+  const routeHighlights =
+    ferries.length > 0
+      ? ferries.slice(0, 3).map((ferry) => ({
+          from: parseRoute(ferry.route).from,
+          to: parseRoute(ferry.route).to,
+          duration: ferry.departure_time || "Scheduled departure",
+          startingFare: `From Rs ${Number(ferry.price || 0)}`,
+          note: "Passenger and vehicle booking support",
+        }))
+      : defaultRoutes;
 
   return (
-    <div className="interactive-home">
-      <header className="header-interactive">
-        <div className="header-container-interactive">
-          <Link to="/" className="logo-interactive">
-            <span>Ferry</span>
-            <span>Payfikar Travels</span>
-          </Link>
-          <nav className="nav-menu-interactive">
-            <Link to="/" className="nav-link-interactive">Home</Link>
-            <Link to="/about" className="nav-link-interactive">About Us</Link>
-            <button onClick={() => setShowFleetGallery(true)} className="nav-link-interactive fleet-button">
-              Our Fleet
-            </button>
-            <Link to="/explore" className="nav-link-interactive">Destinations</Link>
-            <Link to="/faq" className="nav-link-interactive">Support</Link>
-            <Link to="/book" className="nav-link-interactive">Book Now</Link>
-          </nav>
-          <div className="auth-buttons-interactive">
-            <Link to="/login" className="btn-login-interactive">Sign In</Link>
-            <Link to="/register" className="btn-register-interactive">Join Now</Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="ferry-background-container">
-        {ferries.map((ferry, index) => (
-          <div
-            key={ferry.id}
-            className={`ferry-background ${index === currentBgIndex ? 'active' : ''}`}
-            style={{
-              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5)), url(${ferry.image})`,
-            }}
-            onClick={() => handleFerryClick(ferry)}
-          >
-            <div className="ferry-info-overlay">
-              <div className="ferry-name">{ferry.name}</div>
-              <div className="ferry-type">{ferry.type || ferry.route}</div>
-              <div className="click-hint">Click to explore this vessel</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <section className="hero-section-interactive">
-        <div className="hero-overlay-interactive"></div>
-        <div className="hero-content-interactive">
-          <h1 className="hero-title-interactive">Experience Premium Maritime Journeys</h1>
-          <p className="hero-subtitle-interactive">
-            Discover our modern fleet of high-speed ferries connecting Mumbai with Mandwa and Alibaug.
-          </p>
-          <div className="hero-cta-interactive">
-            <button onClick={() => setShowFleetGallery(true)} className="cta-button-interactive btn-primary-interactive">
-              <span>Explore Our Fleet</span>
-            </button>
-            <Link to="/book" className="cta-button-interactive btn-secondary-interactive">
-              <span>Book Instantly</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="booking-section-interactive">
-        <div className="booking-card-interactive">
-          <div className="booking-header-interactive">
-            <h2>Plan Your Premium Voyage</h2>
-            <div className="trip-toggle-interactive">
-              <button
-                className={`toggle-btn-interactive ${tripType === 'one-way' ? 'active' : ''}`}
-                onClick={() => setTripType('one-way')}
+    <main className="page-section" style={{ paddingTop: 0 }}>
+      <div className="site-shell">
+        <section className="hero-slider-shell">
+          <div className="hero-slider-stage">
+            {heroSlides.map((slide, index) => (
+              <article
+                key={slide.title}
+                className={`hero-slide ${index === currentSlide ? "active" : ""}`}
+                style={{ backgroundImage: `url(${slide.image})` }}
               >
-                One Way Journey
-              </button>
-              <button
-                className={`toggle-btn-interactive ${tripType === 'round-trip' ? 'active' : ''}`}
-                onClick={() => setTripType('round-trip')}
-              >
-                Round Trip
-              </button>
-            </div>
-          </div>
+                <div className="hero-slide-content">
+                  <span className="eyebrow eyebrow-light">{slide.eyebrow}</span>
+                  <h1 className="display-title">{index === 0 ? brand.heroTitle : slide.title}</h1>
+                  <p className="lead-text">
+                    {index === 0 ? brand.heroSubtitle : slide.subtitle}
+                  </p>
 
-          <form onSubmit={handleSearch} className="booking-form-interactive">
-            <div className="form-grid-interactive">
-              <div className="form-group-interactive">
-                <label>Departure Port</label>
-                <select
-                  value={searchData.from}
-                  onChange={(e) => setSearchData({ ...searchData, from: e.target.value })}
-                  className="form-select-interactive"
-                >
-                  {fromOptions.map((location) => (
-                    <option key={location} value={location}>{location}</option>
-                  ))}
-                </select>
-              </div>
+                  <div className="hero-actions">
+                    <Link to="/book" className="site-btn site-btn-primary">
+                      {brand.ctaPrimary}
+                    </Link>
+                    <Link to="/fleet" className="site-btn site-btn-secondary">
+                      {brand.ctaSecondary}
+                    </Link>
+                  </div>
 
-              <div className="form-group-interactive">
-                <label>Destination</label>
-                <select
-                  value={searchData.to}
-                  onChange={(e) => setSearchData({ ...searchData, to: e.target.value })}
-                  className="form-select-interactive"
-                >
-                  {toOptions.map((location) => (
-                    <option key={location} value={location}>{location}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group-interactive">
-                <label>Departure Date</label>
-                <input
-                  type="date"
-                  value={searchData.departureDate}
-                  min={new Date().toISOString().split('T')[0]}
-                  onChange={(e) => setSearchData({ ...searchData, departureDate: e.target.value })}
-                  className="form-input-interactive"
-                />
-              </div>
-
-              {tripType === 'round-trip' && (
-                <div className="form-group-interactive">
-                  <label>Return Date</label>
-                  <input
-                    type="date"
-                    value={searchData.returnDate}
-                    min={searchData.departureDate}
-                    onChange={(e) => setSearchData({ ...searchData, returnDate: e.target.value })}
-                    className="form-input-interactive"
-                  />
+                  <div className="hero-service-tags">
+                    <span>Ro-Ro Inspired</span>
+                    <span>Passenger + Vehicle</span>
+                    <span>Secure Checkout</span>
+                    <span>Modern Schedule Search</span>
+                  </div>
                 </div>
-              )}
+              </article>
+            ))}
 
-              <div className="form-group-interactive">
-                <label>Passenger Count</label>
+            <div className="hero-slide-controls">
+              {heroSlides.map((slide, index) => (
+                <button
+                  key={slide.title}
+                  type="button"
+                  className={index === currentSlide ? "active" : ""}
+                  aria-label={`Show slide ${index + 1}`}
+                  onClick={() => setCurrentSlide(index)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="hero-metrics hero-metrics-floating">
+            <div className="metric-card">
+              <strong>Schedule</strong>
+              <span>Route-first search designed for the Payfikar Travels booking flow.</span>
+            </div>
+            <div className="metric-card">
+              <strong>Fleet</strong>
+              <span>Large-format imagery and vessel storytelling across the public pages.</span>
+            </div>
+            <div className="metric-card">
+              <strong>Checkout</strong>
+              <span>Live booking flow with Razorpay handoff and confirmation support.</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="feature-band">
+          {featureLinks.map((item) => (
+            <Link key={item.title} to={item.to} className="feature-card">
+              <span className="card-kicker">{item.title}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </Link>
+          ))}
+        </section>
+
+        <section className="booking-card booking-card-home">
+          <span className="eyebrow">Plan your journey</span>
+          <h2 className="card-title">Search routes and continue to secure booking</h2>
+          <p>Choose departure, destination, date, passengers, and vehicle type from one clean booking surface.</p>
+
+          <div className="trip-toggle">
+            <button
+              type="button"
+              className={tripType === "one-way" ? "active" : ""}
+              onClick={() => setTripType("one-way")}
+            >
+              One Way
+            </button>
+            <button
+              type="button"
+              className={tripType === "round-trip" ? "active" : ""}
+              onClick={() => setTripType("round-trip")}
+            >
+              Round Trip
+            </button>
+          </div>
+
+          <form onSubmit={handleSearch}>
+            <div className="form-grid">
+              <div className="form-field">
+                <label htmlFor="from">Departure</label>
                 <select
-                  value={searchData.passengers}
-                  onChange={(e) => setSearchData({ ...searchData, passengers: parseInt(e.target.value, 10) })}
-                  className="form-select-interactive"
+                  id="from"
+                  value={searchData.from}
+                  onChange={(event) =>
+                    setSearchData((prev) => ({ ...prev, from: event.target.value }))
+                  }
                 >
-                  {[...Array(15)].map((_, i) => (
-                    <option key={i + 1} value={i + 1}>
-                      {i + 1} {i === 0 ? 'Passenger' : 'Passengers'}
+                  {fromOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div className="form-group-interactive">
-                <label>Vehicle Transportation</label>
+              <div className="form-field">
+                <label htmlFor="to">Destination</label>
                 <select
-                  value={searchData.vehicle}
-                  onChange={(e) => setSearchData({ ...searchData, vehicle: e.target.value })}
-                  className="form-select-interactive"
+                  id="to"
+                  value={searchData.to}
+                  onChange={(event) =>
+                    setSearchData((prev) => ({ ...prev, to: event.target.value }))
+                  }
                 >
-                  <option value="none">No Vehicle Transport</option>
-                  <option value="bike">Motorcycle/Bike</option>
-                  <option value="car">Compact Car</option>
-                  <option value="truck">Small Truck</option>
+                  {toOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="departureDate">Departure date</label>
+                <input
+                  id="departureDate"
+                  type="date"
+                  value={searchData.departureDate}
+                  min={new Date().toISOString().split("T")[0]}
+                  onChange={(event) =>
+                    setSearchData((prev) => ({ ...prev, departureDate: event.target.value }))
+                  }
+                />
+              </div>
+
+              {tripType === "round-trip" && (
+                <div className="form-field">
+                  <label htmlFor="returnDate">Return date</label>
+                  <input
+                    id="returnDate"
+                    type="date"
+                    value={searchData.returnDate}
+                    min={searchData.departureDate}
+                    onChange={(event) =>
+                      setSearchData((prev) => ({ ...prev, returnDate: event.target.value }))
+                    }
+                  />
+                </div>
+              )}
+
+              <div className="form-field">
+                <label htmlFor="passengers">Passengers</label>
+                <select
+                  id="passengers"
+                  value={searchData.passengers}
+                  onChange={(event) =>
+                    setSearchData((prev) => ({
+                      ...prev,
+                      passengers: Number(event.target.value),
+                    }))
+                  }
+                >
+                  {[...Array(10)].map((_, index) => (
+                    <option key={index + 1} value={index + 1}>
+                      {index + 1} {index === 0 ? "Passenger" : "Passengers"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="vehicle">Vehicle</label>
+                <select
+                  id="vehicle"
+                  value={searchData.vehicle}
+                  onChange={(event) =>
+                    setSearchData((prev) => ({ ...prev, vehicle: event.target.value }))
+                  }
+                >
+                  <option value="none">No vehicle</option>
+                  <option value="bike">Bike</option>
+                  <option value="car">Car</option>
+                  <option value="truck">Small truck</option>
                 </select>
               </div>
             </div>
 
-            <button type="submit" className="search-button-interactive">
-              <span>Find Available Ferries</span>
-            </button>
-
-            {searchError && (
-              <div style={{ marginTop: '14px', color: '#b42318', fontWeight: 600 }}>
-                {searchError}
-              </div>
-            )}
-          </form>
-        </div>
-      </section>
-
-      <section className="features-section-interactive">
-        <div className="section-header-interactive">
-          <h2>Why Choose Payfikar Travels Premium Ferry Services</h2>
-          <p>Experience the pinnacle of maritime travel with our world-class ferry operations</p>
-        </div>
-
-        <div className="features-grid-interactive">
-          {premiumFeatures.map((feature) => (
-            <div key={feature.title} className="feature-card-interactive">
-              <div className="feature-icon-interactive">{feature.icon}</div>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
+            <div className="form-actions">
+              <button type="submit" className="site-btn site-btn-primary">
+                Check availability
+              </button>
+              <span className="form-note">
+                Select a live sailing and continue to the booking page for payment.
+              </span>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {showFleetGallery && (
-        <div className="fleet-gallery-modal">
-          <div className="modal-overlay" onClick={closeFleetGallery}></div>
-          <div className="modal-content">
-            <button className="close-modal" onClick={closeFleetGallery}>x</button>
+            {searchError && <div className="error-text">{searchError}</div>}
+          </form>
+        </section>
+      </div>
 
-            {selectedFerry ? (
-              <div className="ferry-detail">
-                <div className="ferry-image-container">
-                  <img src={selectedFerry.image} alt={selectedFerry.name} />
-                  <div className={`status-badge ${String(selectedFerry.status).toLowerCase()}`}>
-                    {selectedFerry.status}
-                  </div>
-                </div>
+      <section className="page-section" style={{ paddingTop: "36px" }}>
+        <div className="site-shell">
+          <div className="section-intro">
+            <span className="eyebrow">Why Payfikar</span>
+            <h2>Designed for a cleaner Payfikar Travels booking experience</h2>
+            <p>
+              Large hero slides, schedule-first discovery, and a cleaner booking handoff create a more
+              credible live-ready experience for Payfikar Travels.
+            </p>
+          </div>
 
-                <div className="ferry-details">
-                  <h2>{selectedFerry.name}</h2>
-                  <h3>{selectedFerry.type || selectedFerry.route}</h3>
-
-                  <div className="ferry-specs">
-                    <div className="spec-item">
-                      <span className="spec-label">Capacity:</span>
-                      <span className="spec-value">{selectedFerry.capacity || selectedFerry.seats}</span>
-                    </div>
-                    <div className="spec-item">
-                      <span className="spec-label">Speed:</span>
-                      <span className="spec-value">{selectedFerry.speed || selectedFerry.departure_time}</span>
-                    </div>
-                    <div className="spec-item">
-                      <span className="spec-label">Amenities:</span>
-                      <span className="spec-value">{selectedFerry.amenities?.join(', ') || 'Premium onboard facilities'}</span>
-                    </div>
-                    <div className="spec-item">
-                      <span className="spec-label">Route:</span>
-                      <span className="spec-value">{selectedFerry.route}</span>
-                    </div>
-                  </div>
-
-                  <button className="cta-button-interactive btn-primary-interactive" onClick={bookSelectedFerry}>
-                    Book This Ferry Now
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>No ferry selected.</div>
-            )}
+          <div className="soft-grid">
+            {homeHighlights.map((item) => (
+              <article key={item.title} className="content-card">
+                <span className="card-kicker">Highlight</span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
           </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      <section className="page-section" style={{ paddingTop: 0 }}>
+        <div className="site-shell">
+          <div className="section-intro">
+            <span className="eyebrow">Popular routes</span>
+            <h2>Live-inspired route cards with schedule context</h2>
+          </div>
+
+          <div className="route-grid">
+            {routeHighlights.map((route) => (
+              <article key={`${route.from}-${route.to}`} className="route-card">
+                <span className="card-kicker">{route.duration}</span>
+                <h3>
+                  {route.from} to {route.to}
+                </h3>
+                <p>{route.note}</p>
+                <div className="inline-list">
+                  <span className="inline-badge">{route.startingFare}</span>
+                  <span className="inline-badge">Vehicle ready</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section">
+        <div className="site-shell split-grid">
+          <div>
+            <div className="section-intro">
+              <span className="eyebrow">Operations</span>
+              <h2>Everything a live booking website needs in one cleaner front end</h2>
+              <p>
+                The new layout keeps focus on schedule search, fleet confidence, payment clarity, and
+                post-booking support.
+              </p>
+            </div>
+
+            <div className="ops-grid">
+              {[...servicePillars, ...operationCards].map((pillar) => (
+                <article key={pillar.title} className="ops-card">
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="image-frame" style={{ backgroundImage: `url(${payfikarImages[3]})` }} />
+        </div>
+      </section>
+
+      <section className="page-section" style={{ paddingTop: 0 }}>
+        <div className="site-shell">
+          <div className="gallery-grid">
+            <div
+              className="gallery-tile gallery-tile-large"
+              style={{ backgroundImage: `url(${payfikarImages[2]})` }}
+            >
+              <span>Payfikar homepage slides</span>
+            </div>
+            <div
+              className="gallery-tile gallery-tile-medium"
+              style={{ backgroundImage: `url(${payfikarImages[4]})` }}
+            >
+              <span>Schedule and travel support</span>
+            </div>
+            <div
+              className="gallery-tile gallery-tile-small"
+              style={{ backgroundImage: `url(${payfikarImages[5]})` }}
+            >
+              <span>Route-first discovery</span>
+            </div>
+            <div
+              className="gallery-tile gallery-tile-small"
+              style={{ backgroundImage: `url(${payfikarImages[6]})` }}
+            >
+              <span>Clean booking handoff</span>
+            </div>
+            <div
+              className="gallery-tile gallery-tile-small"
+              style={{ backgroundImage: `url(${payfikarImages[1]})` }}
+            >
+              <span>Stronger launch polish</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 };
 

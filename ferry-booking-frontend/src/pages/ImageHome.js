@@ -135,7 +135,7 @@ const ImageHome = () => {
         <div className="header-container-images">
           <Link to="/" className="logo-images">
             <span>⛴️</span>
-            <span>Payfikar Travels</span>
+            <span>M2M Ferries</span>
           </Link>
           <nav className="nav-menu-images">
             <Link to="/" className="nav-link-images">Home</Link>
@@ -313,7 +313,7 @@ const ImageHome = () => {
       {/* Premium Features Section */}
       <section className="features-section-images">
         <div className="section-header-images">
-          <h2>Why Choose Payfikar Travels Premium Ferry Services</h2>
+          <h2>Why Choose M2M Premium Ferry Services</h2>
           <p>Experience the pinnacle of maritime travel with our world-class ferry operations</p>
         </div>
         

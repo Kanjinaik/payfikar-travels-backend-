@@ -42,17 +42,17 @@ Professional Ferry Background Images with Image-based Backgrounds
 /* Real Ferry Background Images */
 .bg-ferry-1 {
   background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6)), 
-                    url('C:/m2mferries/ferry-booking-frontend/src/assets/images/Banner_1920x964px.jpg');
+                    url('C:/m2mferries/payfikar-travels-frontend/src/assets/images/Banner_1920x964px.jpg');
 }
 
 .bg-ferry-2 {
   background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5)), 
-                    url('C:/m2mferries/ferry-booking-frontend/src/assets/images/ferry-avif');
+                    url('C:/m2mferries/payfikar-travels-frontend/src/assets/images/ferry-avif');
 }
 
 .bg-ferry-3 {
   background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6)), 
-('C:/m2mferries/ferry-booking-frontend/src/assets/images/Banner_1920x964px.jpg');
+('C:/m2mferries/payfikar-travels-frontend/src/assets/images/Banner_1920x964px.jpg');
 }
 .bg-ferry-4 {
   background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5)), 

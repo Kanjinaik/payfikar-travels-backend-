@@ -1,95 +1,200 @@
-import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
-import './styles/authentic.css';
-
-// ✅ Import pages/components
-import Book from "./pages/ModernBooking";       // Modern Booking page
-import MyBookings from "./pages/MyBookings";    // User bookings page
-import AdminDashboard from "./pages/ModernAdminDashboard"; // ✅ Modern Admin dashboard
-import Home from "./pages/InteractiveHome";        // Enhanced Home page
+import React, { useEffect, useState } from "react";
+import {
+  BrowserRouter as Router,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import "./styles/payfikar-site.css";
+import { brand } from "./content/payfikarContent";
+import About from "./pages/about";
+import Book from "./pages/ModernBooking";
+import Explore from "./pages/explore";
+import FAQ from "./pages/faq";
+import Fleet from "./pages/fleet";
+import Home from "./pages/InteractiveHome";
 import Login from "./pages/login";
+import MyBookings from "./pages/MyBookings";
+import AdminDashboard from "./pages/ModernAdminDashboard";
 import Register from "./pages/register";
-import About from "./pages/about";             // About Us page
-import Fleet from "./pages/fleet";             // Our Fleet page
-import Explore from "./pages/explore";          // Explore Destinations page
-import FAQ from "./pages/faq";                 // FAQ page
 
-// ✅ Import components
-import ImageCursor from "./components/ImageCursor"; // Rotating Custom cursor
+const primaryNavLinks = [
+  { to: "/book", label: "Book Now", homeHighlight: true },
+  { to: "/book", label: "Schedule" },
+  { to: "/about", label: "About Us" },
+  { to: "/fleet", label: "Our Fleet" },
+  { to: "/explore", label: "Explore" },
+  { to: "/faq", label: "FAQ" },
+  { to: "/faq", label: "Contact Us" },
+];
 
-// --------------------
-// Header Component - Authentic M2M Design
-// --------------------
 function Header() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(Boolean(localStorage.getItem("token")));
+  const [userRole, setUserRole] = useState(localStorage.getItem("userRole") || "");
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const role = localStorage.getItem('userRole');
-    if (token) {
-      setIsLoggedIn(true);
-      setUserRole(role);
-    }
+    const syncAuth = () => {
+      setIsLoggedIn(Boolean(localStorage.getItem("token")));
+      setUserRole(localStorage.getItem("userRole") || "");
+    };
+
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    return () => window.removeEventListener("storage", syncAuth);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+    setIsLoggedIn(Boolean(localStorage.getItem("token")));
+    setUserRole(localStorage.getItem("userRole") || "");
+  }, [location.pathname]);
+
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
+    localStorage.removeItem("token");
+    localStorage.removeItem("userRole");
     setIsLoggedIn(false);
-    setUserRole('');
-    navigate('/');
+    setUserRole("");
+    navigate("/");
   };
 
   return (
-    <header className="header">
-      <div className="nav-container">
-        <Link to="/" className="logo">
-          <span className="logo-icon">⛴️</span>
-          <span>Payfikar Travels</span>
-        </Link>
-        <div className="nav-menu">
-          <Link to="/" className="nav-link">Home</Link>
-          <Link to="/about" className="nav-link">About Us</Link>
-          <Link to="/fleet" className="nav-link">Our Fleet</Link>
-          <Link to="/explore" className="nav-link">Explore</Link>
-          <Link to="/faq" className="nav-link">FAQ</Link>
-          <Link to="/book" className="nav-link">Book Now</Link>
-          {isLoggedIn ? (
-            <>
-              <Link to="/my-bookings" className="nav-link">My Bookings</Link>
-              {userRole === 'admin' && (
-                <Link to="/admin" className="nav-link">Admin Panel</Link>
+    <header className={`site-header ${isHomePage ? "site-header-home" : ""}`}>
+      <div className="site-shell">
+        <div className="site-nav-surface">
+          <div className="site-nav">
+            <Link to="/" className={`site-brand ${isHomePage ? "site-brand-home" : ""}`}>
+              <span className="site-brand-mark">PT</span>
+              <span>
+                <strong>{brand.name}</strong>
+                <small>{brand.tagline}</small>
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              className="site-menu-toggle"
+              onClick={() => setMenuOpen((current) => !current)}
+              aria-label="Toggle navigation"
+            >
+              Menu
+            </button>
+
+            <nav className={`site-links ${menuOpen ? "open" : ""}`}>
+              {primaryNavLinks.map((item) => (
+                <NavLink
+                  key={`${item.label}-${item.to}`}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    [
+                      "site-nav-link",
+                      item.homeHighlight ? "site-nav-link-accent" : "",
+                      isActive ? "active" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              {isLoggedIn && <Link to="/my-bookings">My Bookings</Link>}
+              {userRole === "admin" && <Link to="/admin">Admin</Link>}
+            </nav>
+
+            <div className="site-actions">
+              {isLoggedIn ? (
+                <button type="button" className="site-btn site-btn-login" onClick={handleLogout}>
+                  Logout
+                </button>
+              ) : (
+                <>
+                  <Link to="/login" className="site-btn site-btn-login">
+                    Login
+                  </Link>
+                </>
               )}
-              <button onClick={handleLogout} className="btn-login">Logout</button>
-            </>
-          ) : (
-            <div className="auth-buttons">
-              <Link to="/login" className="btn-login">Login</Link>
-              <Link to="/register" className="btn-register">Register</Link>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </header>
   );
 }
 
-
-
-
-
-// --------------------
-// App Component with Routes
-// --------------------
-function App() {
+function Footer() {
   return (
-    <Router>
-      <ImageCursor />
-      <Header />
+    <footer className="site-footer">
+      <div className="site-shell site-footer-grid">
+        <div>
+          <h3>{brand.name}</h3>
+          <p>Premium coastal journeys, modern booking, and support-led ferry travel.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/about">About</Link></li>
+            <li><Link to="/fleet">Fleet</Link></li>
+            <li><Link to="/explore">Explore</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Travel Help</h4>
+          <ul>
+            <li><Link to="/book">Book a route</Link></li>
+            <li><Link to="/my-bookings">Manage bookings</Link></li>
+            <li><Link to="/faq">Travel support</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li>{brand.phone}</li>
+            <li>{brand.email}</li>
+            <li>{brand.address}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="site-shell site-footer-bottom">
+        <p>&copy; 2026 {brand.name}. All rights reserved.</p>
+      </div>
+    </footer>
+  );
+}
+
+function AppLayout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const hostname = window.location.hostname.toLowerCase();
+
+    if (hostname.startsWith("admin.") && location.pathname === "/") {
+      navigate("/admin", { replace: true });
+      return;
+    }
+
+    if (hostname.startsWith("travels.") && location.pathname === "/") {
+      navigate("/book", { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  return (
+    <>
+      {!isAdminRoute && <Header />}
       <Routes>
-        {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/fleet" element={<Fleet />} />
@@ -97,67 +202,21 @@ function App() {
         <Route path="/faq" element={<FAQ />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
-        {/* User Routes */}
         <Route path="/book" element={<Book />} />
         <Route path="/book/:id" element={<Book />} />
         <Route path="/my-bookings" element={<MyBookings />} />
-
-        {/* ✅ Admin Route */}
         <Route path="/admin/*" element={<AdminDashboard />} />
       </Routes>
-      <Footer />
-    </Router>
+      {!isAdminRoute && <Footer />}
+    </>
   );
 }
 
-// --------------------
-// Footer Component
-// --------------------
-function Footer() {
+function App() {
   return (
-    <footer className="footer">
-      <div className="footer-container">
-        <div className="footer-grid">
-          <div className="footer-column">
-            <h3>Payfikar Travels</h3>
-            <p>Your trusted partner for ferry services between Mumbai and Mandwa/Alibaug. Fast, reliable, and comfortable travel across the Arabian Sea.</p>
-          </div>
-          <div className="footer-column">
-            <h3>Quick Links</h3>
-            <ul>
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/about">About Us</Link></li>
-              <li><Link to="/fleet">Our Fleet</Link></li>
-              <li><Link to="/explore">Explore</Link></li>
-              <li><Link to="/faq">FAQ</Link></li>
-              <li><Link to="/book">Book Now</Link></li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h3>Services</h3>
-            <ul>
-              <li><Link to="/book">Passenger Ferries</Link></li>
-              <li><Link to="/book">Vehicle Transport</Link></li>
-              <li><Link to="/book">Charter Services</Link></li>
-              <li><Link to="/explore">Tour Packages</Link></li>
-              <li><Link to="/faq">Travel Support</Link></li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h3>Contact Info</h3>
-            <ul>
-              <li>📞 +91 9876543210</li>
-              <li>✉️ info@payfikartravels.com</li>
-              <li>📍 Plot no 30, abhyudaya nagar colony,vanasthalipuram, Hyderabad,TG-500070</li>
-            </ul>
-          </div>
-        </div>
-        <div className="copyright">
-          <p>&copy; 2026 Payfikar Travels. All rights reserved.</p>
-        </div>
-      </div>
-    </footer>
+    <Router>
+      <AppLayout />
+    </Router>
   );
 }
 

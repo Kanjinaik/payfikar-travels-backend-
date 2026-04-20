@@ -1,9 +1,9 @@
 import axios from "axios";
+import { getApiBaseUrl } from "../utils/runtime";
 
 // Get token from localStorage (after login)
 const getToken = () => localStorage.getItem("token");
-
-const apiBaseUrl = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000/api";
+const apiBaseUrl = getApiBaseUrl();
 
 // Axios instance
 const api = axios.create({

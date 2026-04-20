@@ -415,7 +415,7 @@ function Book() {
       const order = await createPaymentOrder(payload);
 
       // 2️⃣ Open Razorpay popup
-      openRazorpay(order, payload, navigate);
+      await openRazorpay(order, payload, navigate);
     } catch {
       setError("Payment initialization failed");
     } finally {

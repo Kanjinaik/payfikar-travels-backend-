@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ferry-booking-backend
+    name: payfikar-travels-backend
     env: php
     rootDir: .
     buildCommand: composer install --no-interaction --prefer-dist --optimize-autoloader

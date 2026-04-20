@@ -1,10 +1,7 @@
 .bg-slide {
   height: clamp(360px, 42vw, 560px);
   overflow: hidden;
-  background-image: url('/assets/payfikar4.png?v=20260418');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: linear-gradient(135deg, #0a5d99 0%, #7dc9f4 52%, #eaf8ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,10 +15,7 @@
 }
 
 .carousel-inner {
-  background-image: url('/assets/payfikar4.png?v=20260418');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: linear-gradient(135deg, #0a5d99 0%, #7dc9f4 52%, #eaf8ff 100%);
 }
 
 .carousel-control-prev,

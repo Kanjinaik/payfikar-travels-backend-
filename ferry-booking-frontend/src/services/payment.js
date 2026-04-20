@@ -1,84 +1,115 @@
-export const processPayment = async (bookingData) => {
-  if (!window.Razorpay) {
-    alert('Payment service not available');
-    return;
-  }
+import api from "./api";
+import { redirectToPath } from "../utils/runtime";
 
-  try {
-    // ✅ Step 1: Create order from Laravel
-    const orderRes = await fetch(
-      `${process.env.REACT_APP_API_URL}/create-payment-order`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: bookingData.total })
-      }
-    );
+const RAZORPAY_SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
 
-    const order = await orderRes.json();
-
-    if (!order.id) {
-      alert('Order creation failed');
+const loadRazorpayScript = () =>
+  new Promise((resolve, reject) => {
+    if (typeof window === "undefined") {
+      reject(new Error("Razorpay checkout is only available in the browser"));
       return;
     }
 
-    // ✅ Step 2: Open Razorpay with order_id
-    const options = {
-      key: process.env.REACT_APP_RAZORPAY_KEY,   // ✅ from .env
-      amount: order.amount,
-      currency: 'INR',
-      name: 'Payfikar Travels',
-      description: 'Ferry Booking Payment',
-      order_id: order.id,
+    if (window.Razorpay) {
+      resolve(window.Razorpay);
+      return;
+    }
 
-      handler: async function (response) {
-        await verifyPayment(response, bookingData);
-      },
+    const existingScript = document.querySelector(`script[src="${RAZORPAY_SCRIPT_URL}"]`);
+    if (existingScript) {
+      existingScript.addEventListener("load", () => resolve(window.Razorpay), { once: true });
+      existingScript.addEventListener("error", () => reject(new Error("Failed to load Razorpay checkout")), {
+        once: true,
+      });
+      return;
+    }
 
-      prefill: {
-        email: 'chanduchary92@gmail.com',
-        name: bookingData.name,
-        contact: bookingData.phone
-      },
+    const script = document.createElement("script");
+    script.src = RAZORPAY_SCRIPT_URL;
+    script.async = true;
+    script.onload = () => resolve(window.Razorpay);
+    script.onerror = () => reject(new Error("Failed to load Razorpay checkout"));
+    document.body.appendChild(script);
+  });
 
-      theme: { color: '#ff8c00' }
-    };
+export const createPaymentOrder = async (bookingData) => {
+  const amount = Number(bookingData.amount ?? bookingData.total);
 
-    const rzp = new window.Razorpay(options);
-    rzp.open();
-
-  } catch (err) {
-    console.error(err);
-    alert('Payment initialization failed');
+  if (!amount || amount <= 0) {
+    throw new Error("Invalid booking amount");
   }
+
+  const { data } = await api.post("/create-payment-order", { amount });
+
+  if (!data?.success || !data?.order?.id || !data?.key) {
+    throw new Error(data?.error || "Order creation failed");
+  }
+
+  return data;
 };
 
-const verifyPayment = async (response, bookingData) => {
-  try {
-    const res = await fetch(
-      `${process.env.REACT_APP_API_URL}/verify-payment`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          order_id: response.razorpay_order_id,
-          payment_id: response.razorpay_payment_id,
-          signature: response.razorpay_signature,
-          booking: bookingData
-        })
-      }
-    );
+export const verifyPayment = async (response, bookingData) => {
+  const { data } = await api.post("/verify-payment", {
+    order_id: response.razorpay_order_id,
+    payment_id: response.razorpay_payment_id,
+    signature: response.razorpay_signature,
+    booking: bookingData,
+  });
 
-    const result = await res.json();
-
-    if (result.success) {
-      alert('Booking confirmed!');
-      window.location.href = '/confirmation';
-    } else {
-      alert('Payment verification failed');
-    }
-  } catch (err) {
-    console.error(err);
-    alert('Verification error');
+  if (!data?.success) {
+    throw new Error(data?.error || data?.message || "Payment verification failed");
   }
+
+  return data;
+};
+
+export const openRazorpay = async (paymentData, bookingData, navigate) => {
+  await loadRazorpayScript();
+
+  if (!window.Razorpay) {
+    throw new Error("Razorpay checkout script is not available");
+  }
+
+  const options = {
+    key: paymentData.key,
+    amount: paymentData.order.amount,
+    currency: paymentData.order.currency || "INR",
+    name: "Payfikar Travels",
+    description: "Payfikar booking payment",
+    order_id: paymentData.order.id,
+    handler: async (response) => {
+      try {
+        await verifyPayment(response, bookingData);
+        alert("Booking confirmed!");
+
+        if (navigate) {
+          redirectToPath("/my-bookings", navigate);
+          return;
+        }
+
+        redirectToPath("/my-bookings");
+      } catch (error) {
+        console.error("Payment verification failed:", error);
+        alert(error?.response?.data?.error || error.message || "Payment verification failed");
+      }
+    },
+    prefill: {
+      name: bookingData.name || "Passenger",
+      email: bookingData.email || "",
+      contact: bookingData.phone || "",
+    },
+    theme: { color: "#ff8c00" },
+  };
+
+  const razorpay = new window.Razorpay(options);
+  razorpay.on("payment.failed", (response) => {
+    console.error("Razorpay payment failed:", response.error);
+    alert(response.error?.description || "Payment failed");
+  });
+  razorpay.open();
+};
+
+export const processPayment = async (bookingData, navigate) => {
+  const paymentData = await createPaymentOrder(bookingData);
+  await openRazorpay(paymentData, bookingData, navigate);
 };

@@ -16,7 +16,7 @@ use App\Http\Controllers\Api\PaymentController;
 // Auth
 Route::get('/login', function () {
     return response()->json([
-        'message' => 'Use POST for /api/login. Open the admin UI at http://localhost:3000/admin',
+        'message' => 'Use POST for /api/login. Open the user frontend at http://www.payfikar.in:3000/login or the admin panel at http://admin.payfikar.in:3000/',
     ]);
 });
 
@@ -25,7 +25,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/register', function () {
     return response()->json([
-        'message' => 'Use POST for /api/register. Open the app UI at http://localhost:3000/register',
+        'message' => 'Use POST for /api/register. Open the user frontend at http://www.payfikar.in:3000/register',
     ]);
 });
 

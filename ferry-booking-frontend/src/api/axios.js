@@ -28,8 +28,9 @@
         
 
 import axios from "axios";
+import { getApiBaseUrl, redirectToPath } from "../utils/runtime";
 
-const apiBaseUrl = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000/api";
+const apiBaseUrl = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: apiBaseUrl,
@@ -58,7 +59,7 @@ api.interceptors.response.use(
       // Clear invalid token and redirect to login
       localStorage.removeItem("token");
       localStorage.removeItem("userRole");
-      window.location.href = "/login";
+      redirectToPath("/login");
     }
     return Promise.reject(error);
   }
